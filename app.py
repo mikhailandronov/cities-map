@@ -13,10 +13,30 @@ def load_cities_data(csv_file: str) -> pd.DataFrame:
     return df
 
 
-def create_map(center: list[float], zoom_start: int = 5) -> folium.Map:
-    """Create a folium map centered on the specified location."""
-    m = folium.Map(location=center, zoom_start=zoom_start)
+def create_map() -> folium.Map:
+    """Create a folium map that will be auto-scaled."""
+    m = folium.Map()
     return m
+
+
+def fit_map_to_cities(map_obj: folium.Map, cities_df: pd.DataFrame, padding: float = 0.5) -> folium.Map:
+    """Fit map bounds to show all cities with some padding."""
+    min_lat = cities_df["широта"].min()
+    max_lat = cities_df["широта"].max()
+    min_lon = cities_df["долгота"].min()
+    max_lon = cities_df["долгота"].max()
+
+    # Add padding around the bounds
+    lat_padding = (max_lat - min_lat) * padding
+    lon_padding = (max_lon - min_lon) * padding
+
+    bounds = [
+        [min_lat - lat_padding, min_lon - lon_padding],
+        [max_lat + lat_padding, max_lon + lon_padding]
+    ]
+
+    map_obj.fit_bounds(bounds)
+    return map_obj
 
 
 def add_city_markers(map_obj: folium.Map, cities_df: pd.DataFrame) -> folium.Map:
@@ -55,16 +75,15 @@ def main():
         st.subheader("Список городов:")
         st.dataframe(cities_df)
 
-        # Create map centered on Russia
-        # Central Russia coordinates
-        russia_center = [61.5, 105.0]
-
         # Create the map
         st.subheader("Карта:")
-        m = create_map(russia_center, zoom_start=3)
+        m = create_map()
 
         # Add city markers
         m = add_city_markers(m, cities_df)
+
+        # Fit map to show all cities with padding
+        m = fit_map_to_cities(m, cities_df)
 
         # Display map in Streamlit
         st_data = st_folium(m, width=725, height=500)
