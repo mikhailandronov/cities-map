@@ -1,6 +1,12 @@
 # Dependencies for cities-map project
 # Add your project dependencies here
 
+# Application dependencies
+streamlit>=1.28.0
+pandas>=2.0.0
+folium>=0.14.0
+streamlit-folium>=0.12.0
+
 # Development dependencies
 pytest>=7.0.0
 pytest-cov>=4.0.0
